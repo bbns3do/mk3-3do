@@ -1,0 +1,17 @@
+/* tools/make_fight228h.py: the fighters' banks but Sub-Zero's and Kung Lao's: number, files of frames no fight draws
+   (C32), folder, name, the chunks a finisher draws the winner from, the loser, the chunks of the run (Kabal's second fatality), KB in a fight */
+  {0,1,"KANO","KANO",0x03ff0000ul,0x03ff0000ul,0x00000300ul,375},
+  {1,1,"SONYA","SONYA",0x0001e000ul,0x003f8000ul,0x00001000ul,299},
+  {2,1,"JAX","JAX",0x003e0000ul,0x07f80000ul,0x00010000ul,372},
+  {3,1,"INDIAN","IND",0x003e0000ul,0x0ff80000ul,0x00018000ul,382},
+  {5,1,"SWAT","SWAT",0x001f0000ul,0x03f80000ul,0x0000c000ul,358},
+  {6,1,"LIA","LIA",0x00f80000ul,0x1fe00000ul,0x00040000ul,383},
+  {7,1,"ROBO1","ROBO1",0x0007c000ul,0x03ff0000ul,0x00003000ul,354},
+  {8,1,"ROBO2","ROBO2",0x00f80000ul,0x1fe00000ul,0x00040000ul,381},
+  {10,1,"TUSK","TUSK",0x003f0000ul,0x07f80000ul,0x00008000ul,364},
+  {11,0,"SHEEVA","SHEEVA",0x07fe0000ul,0x07fe0000ul,0x00001800ul,380},
+  {12,1,"SHANG","SHANG",0x007c0000ul,0x1ff00000ul,0x00030000ul,387},
+  {13,1,"LKANG","LKANG",0x000fc000ul,0x01fe0000ul,0x00003000ul,323},
+  {14,1,"ROBO3","ROBO3",0x001f0000ul,0x0ffc0000ul,0x0000c000ul,381},
+  {15,0,"MOTARO","MOTARO",0x007f8000ul,0x0fff0000ul,0x00000000ul,431},
+  {16,5,"SHAOKAHN","SHAO",0x00000f00ul,0x0000fe00ul,0x00000000ul,255},

@@ -1,0 +1,216 @@
+/******************************************************************************
+ File: bkgdbrig.c
+
+ Date: August 1994
+
+ (C) Williams Entertainment
+
+ Mortal Kombat III Bridge Routines
+******************************************************************************/
+#include "win_port.h"
+
+/* INCLUDES */
+#include "system.h"
+
+#ifdef SONY_PSX
+#include "mksony.h"
+#endif /* SONY_PSX */
+
+#include "mkbkgd.h"
+#include "mkobj.h"
+#include "mkos.h"
+#include "mkgame.h"
+#include "mkutil.h"
+#include "mkfx.h"
+#include "mkani.h"
+#include "mkinit.h"
+#include "mkpal.h"
+#include "mksound.h"
+#include "valloc.h"
+
+/* Prototypes */
+void bridge_calla(void);
+#ifdef RT168_BRIDGE
+#include "bridge168_palette.h"
+extern void rt127_set_palette(int,int);
+#endif
+
+/************************************************************
+ * 			B R I D G E S T U F F 							*
+ ************************************************************/
+/********************
+ Externals
+ ********************/
+extern void *a_big_paper[];
+extern void *a_lil_paper[];
+extern void *a_leaf[];
+extern void *a_paper1[];
+extern void *bridge_anims[];
+extern void *PAPER1[];
+extern void *PAPER2[];
+extern void *PAPER3[];
+extern void *PAPER4[];
+extern void *PAPER5[];
+extern void *PAPER6[];
+extern void *PAPER7[];
+extern void *PAPER8[];
+extern void *PAPER9[];
+extern void *LGSHEET1[];
+extern void *LGSHEET2[];
+extern void *LGSHEET3[];
+extern void *LGSHEET4[];
+extern void *LGSHEET5[];
+extern void *LGSHEET6[];
+extern void *LGSHEET7[];
+extern void *LGSHEET8[];
+extern void *LGSHEET9[];
+extern void *SMSHEET1[];
+extern void *SMSHEET2[];
+extern void *SMSHEET3[];
+extern void *SMSHEET4[];
+extern void *SMSHEET5[];
+extern void *SMSHEET6[];
+extern void *SMSHEET7[];
+extern void *SMSHEET8[];
+extern void *SMSHEET9[];
+extern void *LEAF1[];
+extern void *LEAF2[];
+extern void *LEAF3[];
+extern void *LEAF4[];
+extern void *LEAF5[];
+extern void *LEAF6[];
+extern void *LEAF7[];
+extern void *LEAF8[];
+/********************
+ ********************/
+
+DTBL_INIT paper_table [] = 
+{
+	{3,PAPER1,-SCX(0x0050)+8,SCY(0x00b0)+16,a_paper1,&baklst4},
+	{4,PAPER1,SCX(0x0050)+8,SCY(0x00b0)+16,a_paper1,&baklst4},
+	{3,PAPER1,SCX(0x0100)+8,SCY(0x00b4)+16,a_paper1,&baklst4},
+	{5,PAPER1,SCX(0x01d0)+8,SCY(0x00ad)+16,a_paper1,&baklst4},
+	{4,PAPER1,SCX(0x02a0)+8,SCY(0x00b0)+16,a_paper1,&baklst4},
+	{0}
+};
+
+ADDRESS *bridge_perm_list[] = 
+{
+	(ADDRESS *)PAPER1,
+	(ADDRESS *)PAPER2,
+	(ADDRESS *)PAPER3,
+	(ADDRESS *)PAPER4,
+	(ADDRESS *)PAPER5,
+	(ADDRESS *)PAPER6,
+	(ADDRESS *)PAPER7,
+	(ADDRESS *)PAPER8,
+	(ADDRESS *)PAPER9,
+	(ADDRESS *)LGSHEET1,
+	(ADDRESS *)LGSHEET2,
+	(ADDRESS *)LGSHEET3,
+	(ADDRESS *)LGSHEET4,
+	(ADDRESS *)LGSHEET5,
+	(ADDRESS *)LGSHEET6,
+	(ADDRESS *)LGSHEET7,
+	(ADDRESS *)LGSHEET8,
+	(ADDRESS *)LGSHEET9,
+	(ADDRESS *)SMSHEET1,
+	(ADDRESS *)SMSHEET2,
+	(ADDRESS *)SMSHEET3,
+	(ADDRESS *)SMSHEET4,
+	(ADDRESS *)SMSHEET5,
+	(ADDRESS *)SMSHEET6,
+	(ADDRESS *)SMSHEET7,
+	(ADDRESS *)SMSHEET8,
+	(ADDRESS *)SMSHEET9,
+	(ADDRESS *)LEAF1,
+	(ADDRESS *)LEAF2,
+	(ADDRESS *)LEAF3,
+	(ADDRESS *)LEAF4,
+	(ADDRESS *)LEAF5,
+	(ADDRESS *)LEAF6,
+	(ADDRESS *)LEAF7,
+	(ADDRESS *)LEAF8,
+	NULL
+};
+
+/******************************************************************************
+ Function: void bridge_calla(void)
+
+ By: David Schwartz
+
+ Date: Feb 1995
+
+ Parameters: None
+
+ Returns: None
+
+ Description:	setup the bridge background
+******************************************************************************/
+void bridge_calla(void)
+{
+	short loop=2;
+	PROCESS *ptemp;
+
+#ifdef RT168_BRIDGE
+	{int i;for(i=0;i<sizeof(bridge168_pal_sources)/sizeof(bridge168_pal_sources[0]);i++)rt127_set_palette(i,get_back_pal(bridge168_pal_sources[i]));}
+#endif
+	alloc_vram_perm_bg_list((ADDRESS *)bridge_perm_list,&bridge_anims);
+
+#if !defined(RT167_SOUND) || defined(RT189_WIND_SFX)
+	CREATE(PID_BANI,wind_sound);
+#endif	/* v189: the wind is mixed into the stage music */
+
+#if defined(RT168_BRIDGE) && defined(RT168_PAPERS)
+	/* v168: fewer blowing papers (RT168_PAPERS of the original 14). The
+	   original two passes create the same seven each; a reduced set keeps
+	   the first ones of one pass, then the second pass. */
+	{
+		static const struct {void (*fn)(void);void **ani;} set168[7]={
+			{garbage_straight,a_big_paper},{garbage_straight,a_lil_paper},{garbage_loop,a_big_paper},
+			{garbage_straight,a_leaf},{garbage_loop,a_lil_paper},{garbage_straight,a_leaf},{garbage_straight,a_leaf}};
+		int i;
+		(void)loop;
+		for(i=0;i<RT168_PAPERS && i<14;i++)
+		{
+			ptemp=CREATE(PID_BANI,set168[i%7].fn);
+			ptemp->pa9=set168[i%7].ani;
+			(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+		}
+	}
+#else
+	do
+	{
+		ptemp=CREATE(PID_BANI,garbage_straight);
+		ptemp->pa9=a_big_paper;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+
+		ptemp=CREATE(PID_BANI,garbage_straight);
+		ptemp->pa9=a_lil_paper;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+
+		ptemp=CREATE(PID_BANI,garbage_straight);
+		ptemp->pa9=a_leaf;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+		ptemp=CREATE(PID_BANI,garbage_straight);
+		ptemp->pa9=a_leaf;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+		ptemp=CREATE(PID_BANI,garbage_straight);
+		ptemp->pa9=a_leaf;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+
+		ptemp=CREATE(PID_BANI,garbage_loop);
+		ptemp->pa9=a_big_paper;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+
+		ptemp=CREATE(PID_BANI,garbage_loop);
+		ptemp->pa9=a_lil_paper;
+		(*(void * *)((char *)&(ptemp->a10) + (sizeof(ptemp->a10) > sizeof(void *) ? sizeof(ptemp->a10) - sizeof(void *) : 0)))=&bridge_anims;
+	}
+	while(--loop>0);
+#endif
+
+	create_dumb_animators_w(paper_table,&bridge_anims);
+
+	return;
+}

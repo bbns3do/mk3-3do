@@ -1,0 +1,36 @@
+/* tools/make_ladder241.py: picture and sound numbers in LADDER.BIN; bricks and portraits at 1, 3/4, 1/2, 3/8, 1/4 */
+#define P_BACK 0
+#define P_BRICK256 1
+#define P_BRICK192 2
+#define P_BRICK128 3
+#define P_BRICK96 4
+#define P_BRICK64 5
+#define P_BASE 91
+#define P_HILLA 92
+#define P_HILLB 93
+#define P_COIN1 94
+#define P_COIN2 95
+#define P_COIN3 96
+#define P_COIN4 97
+#define P_COIN5 98
+#define P_COIN6 99
+#define P_COIN7 100
+#define P_COIN8 101
+#define P_COIN9 102
+#define P_T_WARRIOR 103
+#define P_T_MASTER 104
+#define P_T_NOVICE 105
+#define P_LOADING 106
+#define P_TITLE 107
+#define P_MUG 6   /* + 17 * size + fighter (FT_*, 15 Motaro, 16 Shao Kahn) */
+#define P_COUNT 108
+#define S_END 0
+#define S_CHOOSE 1
+#define S_CURSOR 2
+#define S_PICKED 3
+#define S_ZOOM 4
+#define S_WARRIOR 5
+#define S_MASTER 6
+#define S_NOVICE 7
+#define S_COUNT 8
+#define MUSIC_BYTES 440320
