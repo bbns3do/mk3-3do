@@ -1,6 +1,6 @@
 # Mortal Kombat 3 for the 3DO
 
-A port of MK3 to the 3DO, made from the Win95 source, with music and pictures from the PlayStation disc and the soundtrack files.
+A port of MK3 to the 3DO, made from the Win95 source, with music and art from the PlayStation disc.
 It runs from one CD-R on a real console (tested on a Panasonic FZ-1) and in emulators.
 
 **Version 1.0b**, the initial beta.
