@@ -3,8 +3,6 @@
 A port of MK3 to the 3DO, made from the Win95 source, with music and art from the PlayStation disc.
 It runs from CD-R, tested on a Panasonic FZ-1 and in emulators.
 
-**Version 1.0b**, the initial beta.
-
 ## Version 1.1b
 - Winning streaks: matches won in a row, against the computer or a player. A streak that reaches the top ten asks for initials.
 - The settings and the ten longest streaks are saved in the console's own memory (`MK3` and `MK3WINS`).
