@@ -18,14 +18,6 @@ It runs from one CD-R on a real console (tested on a Panasonic FZ-1) and in emul
 ## Version 1.2.1b
 - Centered some attract mode story text.
 
-## What is in it
-
-- All 15 fighters, with Smoke in the middle of the select screen, and their finishers. Motaro, Shao Kahn and Noob Saibot belong to the computer.
-- 14 arenas, with the knock-throughs and the stage fatalities.
-- One player: the three towers, the bosses, kredits and continues, every fighter's ending, the credits.
-- Two players: join in at any select screen, pick the arena, the versus screen with all 29 kombat kodes, and the hidden game.
-- Title page and attract pages, options, a button setup for each player, a pause menu, and a save file for the settings.
-
 ## Changes and limitations
 
 - Graphics and audio had to be cut in areas to fit in memory and for performance.
