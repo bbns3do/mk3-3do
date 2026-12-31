@@ -66,11 +66,10 @@ A set of programs that take turns:
 
 ## Building the disc
 
-You need Python 3, the 3DO SDK and ARM compiler (the `sdk` and `sdt` folders of the lab) and `3dt` from the 3do-devkit.
-From this folder, on one line:
+You need Python 3 and the 3do-devkit, which has the 3DO SDK, the ARM compiler and `3dt`. Put `3do-devkit-master` next to this folder.
 
 ```
-python tools/build_disc.py --sdk ..\lab\sdk --compiler ..\lab\sdt --tool ..\3do-devkit\bin\tools\win\3dt.exe --output ..\build
+python tools\build_disc.py --sdk ..\3do-devkit-master --compiler ..\3do-devkit-master\bin\compiler\win --tool ..\3do-devkit-master\bin\tools\win\3dt.exe --output ..\build
 ```
 
 That builds the select screen, every arena and the ISO: `build\mk3.iso`. A log for each part is next to it (`GRAVE.build` and so on).
