@@ -66,7 +66,31 @@ A set of programs that take turns:
 
 ## Building the disc
 
-You need Python 3 and the 3do-devkit, which has the 3DO SDK, the ARM compiler and `3dt`. Put `3do-devkit-master` next to this folder.
+### On Linux
+
+You need Python 3 and the 3do-devkit. The ARM compiler is 32-bit, so a 64-bit system also needs the 32-bit C library (Debian/Ubuntu: `sudo apt install python3 libc6-i386`).
+
+The build script looks for the tools by their Windows names, so link the Linux ones under those names. Put `3do-devkit-master` next to this folder and run this once, from this folder:
+
+```
+mkdir -p ../lab/sdk/bin/tools/win ../lab/sdt
+D=$(realpath ../3do-devkit-master)
+ln -s $D/include $D/lib ../lab/sdk/
+for t in armcc armasm armlink; do ln -s $D/bin/compiler/linux/$t ../lab/sdt/$t.exe; done
+for t in modbin 3dt; do ln -s $D/bin/tools/linux/$t ../lab/sdk/bin/tools/win/$t.exe; done
+```
+
+Then build:
+
+```
+python3 tools/build_disc.py --sdk ../lab/sdk --compiler ../lab/sdt --tool ../3do-devkit-master/bin/tools/linux/3dt --output ../build
+```
+
+The disc is `../build/mk3.iso`. A full build needs about 4 GB of free space. Add `--only GRAVE` for a quick test with one arena.
+
+### On Windows
+
+You need Python 3 and the 3do-devkit. Put `3do-devkit-master` next to this folder. From this folder, on one line:
 
 ```
 python tools\build_disc.py --sdk ..\3do-devkit-master --compiler ..\3do-devkit-master\bin\compiler\win --tool ..\3do-devkit-master\bin\tools\win\3dt.exe --output ..\build
