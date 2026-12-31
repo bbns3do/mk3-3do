@@ -103,8 +103,6 @@ That builds the select screen, every arena and the ISO: `build\mk3.iso`. A log f
 - The *_assets folders are in the repository, so the converters (tools/make_*.py) only have to run when art or sound changes.
   They need NumPy and Pillow (a few also SciPy or OpenCV) and the original source and discs, whose paths have to be set in them.
 
-**Line endings:** the source has both Windows and Unix ones. Keep `* -text` in `.gitattributes`, or Git may change them.
-
 ## Testing
 
 - Emulator settings: 12.5 MHz, CEL engine 1x, 2 MB + 1 MB. The second controller has to be switched on for two players.
