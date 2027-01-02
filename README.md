@@ -17,7 +17,7 @@ It runs from CD-R, tested on a Panasonic FZ-1 and in emulators.
 - Centered some attract mode story text
 
 ## Version 1.3b
-= P2 join mid-fight with message and sound
+- P2 join mid-fight with message and sound
 - One-button finishers for P2
 - Crash sound in knock-throughs and Belltower
 - Character select timer reset on input
