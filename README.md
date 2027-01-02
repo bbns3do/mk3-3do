@@ -14,7 +14,13 @@ It runs from CD-R, tested on a Panasonic FZ-1 and in emulators.
 - Centered endings
 
 ## Version 1.2.1b
-- Centered some attract mode story text.
+- Centered some attract mode story text
+
+## Version 1.3b
+= P2 join mid-fight with message and sound
+- One-button finishers for P2
+- Crash sound in knock-throughs and Belltower
+- Character select timer reset on input
 
 ## Changes and limitations
 
