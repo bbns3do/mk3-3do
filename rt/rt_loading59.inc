@@ -1,6 +1,6 @@
 /* Prebuilt packed loading views; source indices and live palettes are exact. */
 volatile u32 rt59_native[16]={0x5635394e,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-#ifdef RT59_NATIVE
+#if defined(RT59_NATIVE) && !defined(RT201_FIGHT)   /* v273: (src/mkinit.c: no such message in a fight program) */
 #include "native_loading59.h"
 extern const unsigned char *rt_origin(const void *);
 static struct { u16 colors[32]; u32 version; int clut,semi,valid;u16 masked[2][32]; } loading59_palette[3];

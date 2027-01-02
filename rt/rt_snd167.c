@@ -1308,6 +1308,13 @@ static void s257_tick(void)
       int i=v->ent;v->wait=0;StopInstrument(v->ins,NULL);v->rel=1;v->ent=-1;v->end=0;
       if(i>=0 && i<s167_n && s167_rt[i].sample>=0){s204_go(v,k,i,s257_pan[k]);S255(rt257[2]++);}}}
 }
+#ifdef RT201_FIGHT
+static int s273_want=-1;
+void rt273_want(int id)   /* v273: an event line that will be asked for soon (a floor breaking: src/boom273.h) */
+{
+  if(s167_bank && id<=s167_maxid && s167_map[id]>=0 && (s167_ent[s167_map[id]].flags&1) && s167_ev_in!=s167_map[id])s273_want=s167_map[id];
+}
+#endif
 void rt167_sound_tick(void)
 {
 #ifdef RT218_SNDCHK
@@ -1326,6 +1333,15 @@ void rt167_sound_tick(void)
     else {s167_ev_in=s167_ev_loading;rt167e[3]++;}
     s167_ev_loading=-1;
   }
+#ifdef RT201_FIGHT
+  if(s273_want>=0 && s167_ev_pending<0 && !s167_ev_busy()){   /* v273: a sound wanted soon: into the buffer, unplayed */
+    BankEnt *e=&s167_ent[s273_want];int k;
+    for(k=0;k<S167_VOICES;k++)if(s167_v[k].ent>=0 && (s167_ent[s167_v[k].ent].flags&1))s167_halt(&s167_v[k]);
+    s167_ev_in=-1;
+    if(AsynchReadBlockFile(&s167_evf,s167_evreq,s167_slot,(e->bytes+2047)&~2047,e->off)>=0){s167_ev_loading=s273_want;rt167e[2]++;}
+    s273_want=-1;
+  }
+#endif
   if(s167_ev_pending<0)return;
 #ifdef RT216_FINISH
   if(s216_ev_wait){   /* v216: wait (up to 4 s) for the line playing to end, then load this one */

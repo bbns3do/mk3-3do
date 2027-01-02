@@ -545,6 +545,7 @@ MAIN_GO:
 
 //******************************************************************
 	/* display bogus NOW LOADING Message */
+#ifndef RT201_FIGHT	/* v273: a fight loads behind the ladder's or the VS screen's picture (rt_gpu.c rt243_hold): never seen */
 	if ( f_load )
 	{
 		switch ( f_load )
@@ -574,6 +575,7 @@ MAIN_GO:
 		AddPrim(cdb->ot_ptr,(*rt156_legacy_cursor(cdb)));
 		(*rt156_legacy_cursor(cdb))++;						/* next prim */
 	}
+#endif
 
 //******************************************************************
 

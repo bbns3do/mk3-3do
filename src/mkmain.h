@@ -109,7 +109,7 @@ void flash_pmsg2(void);
 void finish_him_or_her(void);
 void check_enter_initials1(void);
 void check_enter_initials2(void);
-void barge_in_message(void);
+void barge_in_message(int);
 void advance_curback(void);
 short get_adj(WORD);
 short get_adj_diff(void);

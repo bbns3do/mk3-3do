@@ -684,8 +684,12 @@ void friendship_speech(void)
 void subway_rox(void)
 {
 	current_proc->a10=(ADDRESS)current_proc->pa8;
+#ifdef RT201_FIGHT
+	RT273_BOOM;	/* v273: RT273_BOOM (src/boom273.h) */
+#else
 	tsound(0x00);				// eploxde floor
 	tsound(0x01);				// eploxde floor
+#endif
 
 	shake_a11(0xa,0x10);
 
@@ -2329,6 +2333,7 @@ void grow_in_grow_out(WORD pa0,OIMGTBL *pa5)
 	center_obj_x(obj);
 	ta9.yx=0x03000300;
 	obj->oscale.yx=ta9.yx;					// start off real small
+	obj->oid=OID_GROW;						// v273: for mkmain.c barge_in_message
 	insert_object(obj,&objlst);
 
 
@@ -3337,8 +3342,12 @@ GEXPLODE ge_tower_floor_cut[]=
 ******************************************************************************/
 void floor_explode(void)
 {
+#ifdef RT201_FIGHT
+	RT273_BOOM;	/* v273: RT273_BOOM (src/boom273.h) */
+#else
 	tsound(0);					// explode through floor sound
 	tsound(1);					// explode through floor sound
+#endif
 
 	create_and_kill(PID_SHAKER,blast_shaker);
 

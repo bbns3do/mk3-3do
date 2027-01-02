@@ -748,7 +748,7 @@ PROCESS *wait_for_charge(void)
  Description:	print round message
 ******************************************************************************/
 #ifdef RT201_FIGHT
-void msg252(void)
+void msg252_at(short y)		/* v273: for src/mkmain.c barge_in_message too */
 {
 	extern int rt252_msg_size(void);int s=rt252_msg_size();OBJECT *obj;
 	if(!s || (obj=get_object())==NULL)return;
@@ -762,8 +762,14 @@ void msg252(void)
 	obj->osize.u.xpos=(short)(s>>16);obj->osize.u.ypos=(short)(s&0xffff);
 	obj->header.t_width=(BYTE)255;obj->header.t_height=(BYTE)obj->osize.u.ypos;
 	obj->oxpos.u.intpos=(short)(160-(obj->osize.u.xpos>>1));
-	obj->oypos.u.intpos=SCY(0xf0)+8;
+	obj->oypos.u.intpos=y;
 	insert_object(obj,&objlst2);
+}
+void msg252(void)
+{
+	extern int rt252_msg_size(void);
+	if(!rt252_msg_size())return;
+	msg252_at(SCY(0xf0)+8);
 	CREATE(PID_R1,msg_round1);
 }
 #else

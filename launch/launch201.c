@@ -462,7 +462,7 @@ int main(void)
       if (how == 4 || (l251_who == 3 && l252_boss)) { l270_over(0); l270_over(1); }
       else if (l251_who == 3) { if (how & 3) { l270_won((how & 3) - 1); l270_over(2 - (how & 3)); } }
       else if (how == 1) l270_won(l251_who - 1);
-      else if (how) l270_over(l251_who - 1);
+      else if (how && how != 6) l270_over(l251_who - 1);   /* (6, v273: the other player came in: nobody has lost) */
       if (how == 4) { l252_boss = 0; l241_on = 0; l251_who = 1; l250_last = 0; l247_title = 3; l251_sel = 1; }   /* v248: quit from the pause menu */
       else if (l251_who == 3) {   /* v250; v251: +16: the loser plays again; else the winner goes on alone with the fighter he has */
         l250_last = l241_result & (l252_boss ? ~0xffffu : ~0xf0u); l252_boss = 0;     /* (after a boss nobody is the champion: special_game_init) */
@@ -478,7 +478,7 @@ int main(void)
           l270_over(l251_who - 1);      /* the tower is done: his streak too */
           l241_on = 0; l251_who = 1; l247_title = 2; l251_sel = 1;
         }
-        else { l251_sel = 1; if (how == 5) l251_who = 3 - l251_who; }   /* he goes on, or (5) the other controller's player came in in his place */
+        else { l251_sel = 1; if (how == 5) l251_who = 3 - l251_who; if (how == 6) l251_who = 3; }   /* he goes on, or (5) the other controller's player came in in his place, or (6, v273) in the middle of the fight: both choose */
       }
       l241_result = 0;
     }

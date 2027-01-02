@@ -158,11 +158,26 @@ void WriteHighScores(int fileno)
 void start_entry(WORD *pstate,WORD poffset)
 {
     extern void rt_boot(void);
+#ifdef RT201_FIGHT
+    extern unsigned long rt241_result;extern int rt252_once;
+#endif
     f_start_pressed=1;
     if(gstate==GS_FIGHTING && *pstate==PS_ACTIVE) {
       if(f_pause || winner_status==3 || (clk_ones+clk_tens)==0)process_suicide();
       pause_setup(poffset);pause_hold(poffset);process_suicide();
     }
+#ifdef RT201_FIGHT
+    /* v273: do_pstate_jump, barge_game_start: the player who is not in presses Start during a fight: it ends here and both choose
+       their fighters (6, launch/launch201.c; the ladder waits). Not once the match is won, and not against a kode's boss */
+    if((gstate==GS_FIGHTING || gstate==GS_ROUND_INTRO) && *pstate!=PS_ACTIVE && !rt252_once && !f_pause && f_death==0
+      && p1_bar && p2_bar && p1_matchw!=2 && p2_matchw!=2)
+    {
+      extern int rt251_swap;
+      barge_in_message(1+((poffset!=PLAYER1_TYPE)^rt251_swap));
+      rt241_result=6ul|(unsigned long)(diff&255)<<8|(unsigned long)curback<<16;
+      stack_jump(rt_boot);
+    }
+#endif
     if(gstate==GS_AMODE || gstate==GS_GAMEOVER)stack_jump(rt_boot);
 #ifdef RT201_SELPROG
     if(gstate==GS_PSEL && *pstate==0)		/* v250, v251: do_pstate_jump, start_a_game: whoever is not in joins on the select screen */
@@ -1663,18 +1678,20 @@ static const short rt228_dist[15][4]=
 void rt217_onebutton(void)
 {
 	extern unsigned long rt217_cfg;
-	WORD was=swcurr.u.p1pad,now,n;
+	int two=p1_bar==0;							// v273: player 2 has won: his buttons
+	PROCESS *me=two ? p2_proc:p1_proc,*him=two ? p1_proc:p2_proc;
+	WORD was=two ? swcurr.u.p2pad:swcurr.u.p1pad,now,n;
 	short dist=-1;
 	void (*func)(void)=0;
 	int wait=0;
-	WORD act=p1_proc->pdata.p_action,had;		// v240: what player 1 is doing, and was doing a tick ago
+	WORD act=me->pdata.p_action,had;		// v240: what the winner is doing, and was doing a tick ago
 	while (winner_status==3 && f_death==0)
 	{
 		process_sleep(1);
-		had=act;act=p1_proc->pdata.p_action;
-		now=swcurr.u.p1pad;n=now&~was;was=now;
-		if (!(rt217_cfg&(1ul<<30)) || p1_state!=PS_ACTIVE || p2_bar!=0 || p1_bar==0)
-			continue;			// switched off, or player 1 is not the winner
+		had=act;act=me->pdata.p_action;
+		now=two ? swcurr.u.p2pad:swcurr.u.p1pad;n=now&~was;was=now;
+		if (!(rt217_cfg&(1ul<<30)) || (two ? p2_state:p1_state)!=PS_ACTIVE || (two ? p1_bar:p2_bar)!=0 || (two ? p2_bar:p1_bar)==0)
+			continue;			// switched off, or the winner is not a player
 #ifndef RT235_OLD
 		if (act==ACT_COMBO || (act==had && (act==ACT_ELBOW || act==ACT_KNEE)))
 			continue;			// v235: the presses of the combo that won the match ask for no finisher
@@ -1688,7 +1705,7 @@ void rt217_onebutton(void)
 		}
 		if (func==0 && n)
 		{
-			const short *d=rt228_dist[p1_obj->ochar>FT_SMOKE?0:p1_obj->ochar];
+			WORD who=(two ? p2_obj:p1_obj)->ochar;const short *d=rt228_dist[who>FT_SMOKE?0:who];
 #define D228(k) (d[k]?d[k]:-1)
 			if (n & MASK_JHIP) {func=do_fatality_1;dist=D228(0);}
 			else if (n & MASK_JLOP) {func=do_fatality_2;dist=D228(1);}
@@ -1704,15 +1721,15 @@ void rt217_onebutton(void)
 				{extern void do_friendship(void);func=do_friendship;dist=D228(3);}	// v224: the friendship
 			wait=0;
 		}
-		/* start it once player 1 is standing (a move under way finishes first), while the time lasts */
+		/* start it once he is standing (a move under way finishes first), while the time lasts */
 		/* v240: and once the loser is on his feet and dizzy, not still falling. The press also throws an ordinary
 		   punch or kick: it is cut off here, since landing on a dizzy man it would end the chance */
-		if (func && (p2_proc->pdata.p_flags & PM_SITDUCK) && (act==ACT_STANCE || (act>=ACT_HIPUNCH && act<=ACT_ELBOW)
+		if (func && (him->pdata.p_flags & PM_SITDUCK) && (act==ACT_STANCE || (act>=ACT_HIPUNCH && act<=ACT_ELBOW)
 			|| act==ACT_SWEEP || act==ACT_UPPERCUT))
 		{
 			if (dist>=0) rt217_place(dist);
-			p1_proc->pdata.p_action=ACT_STANCE;	// v240
-			fastxfer(p1_proc,func);
+			me->pdata.p_action=ACT_STANCE;	// v240
+			fastxfer(me,func);
 			break;
 		}
 		if (func && ++wait>160) func=0;
@@ -2314,52 +2331,55 @@ short get_adj(WORD offset)
 	return(3);
 }
 
-#if 0
+#ifdef RT201_FIGHT
 /******************************************************************************
- Function: void barge_in_message(void)
+ Function: void barge_in_message(int player)
 
  By: David Schwartz
 
  Date: Jan 1995
 
- Parameters: None
+ Parameters: player - 1 or 2: who came in (v273: by his controller)
 
  Returns: None
 
  Description:	print that a player has intrupted game
+				v273: compiled out in the Win95 source, which goes to the select screen without a word; here it is used
 ******************************************************************************/
-extern char txt_p1_entered[];
-extern char txt_p2_entered[];
-
-void barge_in_message(void)
+/* data/mktextdt.s txt_p1_entered, txt_p2_entered, as pictures: the fight's text only knows its own lines (tools/make_cont243.py, CONT/KODE.BIN) */
+void barge_in_message(int player)
 {
+	extern int rt243_hold;extern void rt273_load(int),rt273_sting(void),msg252_at(short),rt273_msg_colour(int);
+	int k;
+
+	while (rt243_hold || (gstate==GS_ROUND_INTRO && p1_bar<FULL_STRENGTH))	// v273: the ladder is still on the screen, or the round fades in: once it shows
+		process_sleep(1);
+
 	gstate=GS_BARGE;			// game start = barge!
 
 	f_timeout=1;				// flag: this round was timedout
 	MURDER;
 
-	freeze_2_pages();
-	DISPLAY_ON;
+	f_novel=1;					// freeze_2_pages
+	scrolly.pos=0;
+	stop_scrolling();
+	dallobj(OID_TEXT);			// v273: "ROUND 1", "FIGHT!" and the combo's count
+	dallobj(OID_GROW);
+	dallobj(OID_COMBO_MSG);
 
-	lm_setup(pf_entered);
+	psxspu_start_cd_fade(200,0);	// v273: the arena's music goes
+	process_sleep(13);
+	rt273_load(player);
+	msg252_at(0x40);			// pf_entered
+	rt273_sting();				// tsound 0x3b, "player buys in": the source's only call is commented out (join_in_during_psel)
 
-	if (p1_state==0)
-		mk_printf(txt_p1_entered);
-	else mk_printf(txt_p2_entered);
+	for (k=0;k<0x32-2;k++)		// boonpal_stuff with fl_entered: blue and white, four ticks each. Two ticks less: it ends white, easier to read than blue
+	{
+		rt273_msg_colour((k & 4) ? 0x7fff:0x001f);
+		process_sleep(1);
+	}
 
-	(*(PROCESS * *)((char *)&(current_proc->a11) + (sizeof(current_proc->a11) > sizeof(PROCESS *) ? sizeof(current_proc->a11) - sizeof(PROCESS *) : 0)))=CREATE(PID_FX,boonpal_stuff);
-	((PROCESS *)current_proc->a11)->a11=(ADDRESS)fl_entered;
-
-	//join_in_fade1(sans_boonpal);
-
-	process_sleep(0x32);
-
-	process_kill((PROCESS *)current_proc->a11);
-
-	process_sleep(0x40);
-
-	murder_myoinit_score();
-	clr_scrn();
+	process_sleep(155-0x32+2);	// (0x40 in the source: here until the sting is over, 2.6 seconds)
 
 	return;
 }

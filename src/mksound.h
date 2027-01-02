@@ -193,6 +193,7 @@ void tsnd0(short *pa0,WORD pan);
 void psound_for_him(WORD offset);
 void nosounds(void);
 void send_code_a3(WORD pa3);
+#include "boom273.h"	/* v273 */
 
 void hob_ochar_sound(WORD hit_off,WORD block_off);
 void hit_or_blocked_sound(WORD hit_off,WORD block_off);

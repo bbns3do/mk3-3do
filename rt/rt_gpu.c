@@ -1504,6 +1504,14 @@ unsigned long rt217_live_pad(void)      /* player 1 in the low half, player 2 in
   if(rt250_two)
 #endif
   p |= rt250_pad(1) << 16;
+#ifndef RT201_SELPROG
+  else {   /* v273: one player: the other controller's pause button, every second time: he comes in (mkmain.c start_entry) */
+    static int other; u32 b = 0; int c = !rt251_swap, k;
+    if(other ^= 1)
+    if(DoControlPad(c + 1, &b, ~0) >= 0)
+      for(k = 0; k < 7; k++) if((b & rt219_phys[k]) && S248_AT(rt248_set.btn[c], k) == 6) p |= 1ul << 27;
+  }
+#endif
   return p;
 }
 
@@ -4572,7 +4580,9 @@ static void draw_textured(int tpage, u_short clutid, int u0, int v0, int sw, int
 #ifdef RT60_NATIVE
       if(sw==78 && sh==70 && toasty60_texture(e,lu,lv,sw,sh,clutid,semi,x0,y0,x1,y1,x2,y2))return;
 #endif
+#ifndef RT201_FIGHT
       if(loading59_draw(e,lu,lv,sw,sh,clutid,semi,x0,y0,x1,y1,x2,y2))return;
+#endif
 #endif
       if(e->kind == V_T16) { draw_t8(e->id, clutid, lu, lv, sw, sh, x0, y0, x1, y1, x2, y2, semi); return; }
       if(e->kind == V_P6 && e->cref)

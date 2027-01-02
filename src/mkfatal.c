@@ -3875,6 +3875,7 @@ void do_pit_fatality(void)
 	{extern void rt220_sting_sdx2(void);rt220_sting_sdx2();}
 	{extern void rt220_event_resident(int id);rt220_event_resident(TS_FATAL_START);}
 	{extern void rt224_common(void);rt224_common();}	/* v224: the winner's tone at the end (TS_WINS_TONE) */
+	{extern void rt220_event_resident(int id);rt220_event_resident(RT273_BOOM_ID);}	/* v273: the floor breaking */
 #endif
 #ifdef RT216_STAGE_PIT
 	/* v220: an FZ-1 stopped at the end of the Pit's fatality ("v216 finisher banner memory": no free
@@ -3899,6 +3900,7 @@ void do_pit_fatality(void)
 	{extern void rt220_sting_sdx2(void);rt220_sting_sdx2();}
 	{extern void rt220_event_resident(int id);rt220_event_resident(TS_FATAL_START);}
 	{extern void rt224_common(void);rt224_common();}	/* v224: the winner's tone at the end (TS_WINS_TONE) */
+	{extern void rt220_event_resident(int id);rt220_event_resident(RT273_BOOM_ID);}	/* v273: the floor breaking */
 #endif
 	init_special(current_proc->pa8);
 	CREATE(PID_FX,make_db_tone);

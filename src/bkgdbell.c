@@ -455,7 +455,11 @@ void crash_fx(void)
 	do
 	{
 		shake_a11(5,5);
+#ifdef RT201_FIGHT
+		RT273_BOOM;	/* v273: (src/boom273.h) */
+#else
 		tsound(1);
+#endif
 		group_sound(2);
 		process_sleep(0x23);
 	}

@@ -571,7 +571,20 @@ void psel6(void)
 	while (exprc(PID_P1SEL)!=NULL || exprc(PID_P2SEL)!=NULL)
 	{
 		current_proc->p_comp_flag=PC_PSEL_WAIT;
+#ifdef RT201_SELPROG
+		{	/* v273: the time runs only while nobody who is still choosing presses anything; then it starts from the beginning */
+			LONG held=0;int k;
+			for (k=0;k<3;k++)
+			{
+				process_sleep(1);
+				held|=swcurr.padvalue;
+			}
+			if (((held & 0xffff) && exprc(PID_P1SEL)!=NULL) || ((held>>16 & 0xffff) && exprc(PID_P2SEL)!=NULL))
+				current_proc->a11=0x40*5+1;
+		}
+#else
 		process_sleep(3);
+#endif
 
 		/* NOTE: this is a mod from the arcade.  The arcade changes the stack and return address of this
 				 process when it is sleeping if another player joins in.  We cannont due this easily in C
@@ -1986,6 +1999,10 @@ void select_background(void)
 		jpad=swcurr.u.p1pad|swcurr.u.p2pad;
 		if (current_proc->a10!=0)
 			current_proc->a10--;
+#ifdef RT201_SELPROG
+		if (jpad)
+			current_proc->pdata.p_store5=0x60*5;	/* v273: as above */
+#endif
 
 		if ((jpad & MASK_JLEFT) && current_proc->a10==0)
 		{

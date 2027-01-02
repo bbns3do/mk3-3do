@@ -60,7 +60,13 @@ KODES = """THROWING DISABLED|BLOCKING DISABLED|PLAYER 1 HALF POWER|PLAYER 2 HALF
 PLAYER 2 QUARTER POWER|YOU ARE ENTERING THE LAND OF RELLIM|WINNER OF THIS ROUND BATTLES MOTARO|WINNER OF THIS ROUND BATTLES SHAO KAHN|WINNER OF THIS ROUND BATTLES NOOB SAIBOT|
 NO FEAR = EB BUTTON, SKYDIVE, MAX COUNTDOWN|NO POWERBARS|FAST UPPERCUT RECOVERY ENABLED|UNLIMITED RUN|PSYCHO KOMBAT|THERE IS NO KNOWLEDGE THAT IS NOT POWER|WINNER OF THIS ROUND BATTLES SMOKE|
 COMBO SYSTEM DISABLED|SUPER RUN JUMPS|SPECIAL MOVES DISABLED|PLAYER 1 INFLICTS HALF DAMAGE|PLAYER 2 INFLICTS HALF DAMAGE|INFLICT HALF DAMAGE|REGENERATING POWERBARS|SUPER ENDURANCE|REAL KOMBAT""".replace('\n', '').split('|')
-def kodes(T, path):
+def sting(tool):
+    """v273: TS_PLAY_BUY, "player buys in" (src/mksound.c 3b): in no Win95 bank, its recording is COOLTEND.WAV"""
+    import wave
+    w = wave.open(WIN + '/wav-aif/COOLTEND.WAV'); assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (15625, 1, 2)
+    x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64); x[-64:] *= np.linspace(1, 0, 64)
+    x = np.concatenate([np.zeros(32), clip(x), np.zeros(32 + (-(len(x) + 64)) % 8)]).astype(np.int16); return bytes(squash(x, tool))
+def kodes(T, path, tool):
     """src/mkr1.c's messages in the order of round_1_jumps, each on a block: width, height, words a row, 0; sixteen colours; coded 4-bit rows"""
     out = bytearray(); assert len(KODES) == 29; wide = 0
     for s in KODES:
@@ -72,6 +78,13 @@ def kodes(T, path):
         for i, k in enumerate(c): ix[:, :w][v == k] = i + 1
         d = struct.pack('>4H', w, h, ix.shape[1] // 8, 0) + struct.pack('>16H', *(([0] + [int(k) for k in c]) + [0] * 16)[:16]) + (ix[:, ::2] << 4 | ix[:, 1::2]).tobytes()
         assert len(d) <= 2048, (s, len(d)); out += d + bytes(2048 - len(d))
+    # v273: src/mkmain.c barge_in_message (data/mktextdt.s txt_p1_entered, pf_entered): 2 bits: 1 the black copy behind, 2 the letters, whose one colour flashes
+    for n in (1, 2):
+        let = T.lay(0, 0, 160, 0, 'PLAYER %d HAS ENTERED\rTHE TOURNAMENT !' % n); rgb, m, x, y = T.draw(let); h, w = m.shape; ix = np.zeros((h, (w + 15) // 16 * 16), np.uint8); ix[:, :w][m] = 1
+        for a, b, p in let: ix[b - y:b - y + p.shape[0], a - x:a - x + p.shape[1]][p != 0] = 2
+        d = struct.pack('>4H', w, h, ix.shape[1] // 16, 2) + struct.pack('>16H', 0, 1, 31, *[0] * 13) + (ix[:, ::4] << 6 | ix[:, 1::4] << 4 | ix[:, 2::4] << 2 | ix[:, 3::4]).tobytes()
+        assert len(d) <= 2048, len(d); out += d + bytes(2048 - len(d))
+    s = sting(tool); assert len(out) == 31 * 2048; (ROOT / 'rt/sting273.h').write_text('#define STING273_BYTES %d   /* tools/make_cont243.py: CONT/KODE.BIN, from block 31 on */\n#define STING273_RATE 15625\n' % len(s)); out += s + bytes(-len(s) % 2048)
     path.write_bytes(out); return len(out), 'bytes, the widest %d' % wide
 
 # ---------------------------------------------------------------- doors
@@ -170,7 +183,7 @@ if __name__ == '__main__':
     (ROOT / 'rt/cont243_ids.h').write_text('/* tools/make_cont243.py: records of CONT.BIN, and where its pictures go before the world\'s place (6, 4) is taken off */\n' +
         '#define C243_GAIN %d   /* the door sounds, 256: as the fight\'s */\n' % gain + ''.join('#define C243_%s %d\n' % (n, i) for i, n in enumerate(ids)) + ''.join('#define C243_%s_X %d\n#define C243_%s_Y %d\n' % (n, x, n, y) for n, x, y in places))
     print('CONT.BIN', size, 'bytes,', len(recs), 'records; OVER.BIN', osize, '; BUYIN.BIN %d bytes %.1f s; OVERT.BIN %d bytes %.1f s' % (len(b), len(b) / 22050, len(g), len(g) / 22050))
-    print('KODE.BIN', kodes(T, o / 'KODE.BIN'))
+    print('KODE.BIN', kodes(T, o / 'KODE.BIN', a.squashsnd))
     if a.preview:
         import cv2
         c = np.full((240, 320, 3), 128, np.float32)

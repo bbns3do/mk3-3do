@@ -176,26 +176,38 @@ int rt243_continue(int kred,int loser,int two)
 
 /* v252: the kombat kode's message (src/mkr1.c), a picture of its own: CONT/KODE.BIN, a block for each kode: width, height, words a
    row, 0; sixteen colours; coded 4-bit rows. It is read before the first round and stays: the message comes in each round */
-static u8 *msg252;
-void rt252_msg_load(int k)
+#include "sting273.h"
+static u8 *msg252,*sting273;
+static u8 *msg252_read(int k,long n)
 {
+  u8 *at;
   BlockFile bf;Item rq;char path[48];int ok=0;
   memset(&bf,0,sizeof(bf));rt228_path("CONT\\KODE.BIN",path);
-  if(OpenBlockFile(path,&bf)<0)return;
-  if((msg252=(u8*)AllocMem(2048,MEMTYPE_DRAM|MEMTYPE_CEL))!=0 && (rq=CreateBlockFileIOReq(bf.fDevice,0))>=0){
-    ok=AsynchReadBlockFile(&bf,rq,msg252,2048,(long)(k-1)*2048)>=0 && WaitIO(rq)>=0;DeleteItem(rq);
+  if(OpenBlockFile(path,&bf)<0)return 0;
+  if((at=(u8*)AllocMem(n,MEMTYPE_DRAM|MEMTYPE_CEL|MEMTYPE_AUDIO))!=0 && (rq=CreateBlockFileIOReq(bf.fDevice,0))>=0){
+    ok=AsynchReadBlockFile(&bf,rq,at,n,(long)(k-1)*2048)>=0 && WaitIO(rq)>=0;DeleteItem(rq);
   }
   CloseBlockFile(&bf);
-  if(!ok && msg252){FreeMem(msg252,2048);msg252=0;}
+  if(!ok && at){FreeMem(at,n);at=0;}
+  return at;
 }
+void rt252_msg_load(int k){msg252=msg252_read(k,2048);}
+/* v273: "PLAYER n HAS ENTERED" (blocks 30 and 31) and its sting, after them, in the room of the arena's sounds */
+void rt273_load(int player)
+{
+  rt204_quiet();rt243_bank_free();
+  rt252_msg_load(29+player);sting273=msg252_read(32,(STING273_BYTES+2047)&~2047L);
+}
+void rt273_sting(void){rt243_sample(sting273,STING273_BYTES,STING273_RATE,256);}
 int rt252_msg_size(void){const u16 *m=(const u16*)msg252;return m?m[0]<<16|m[1]:0;}
+void rt273_msg_colour(int c){if(msg252)((u16*)msg252)[6]=(u16)c;}   /* v273: the letters of "PLAYER n HAS ENTERED", blocks 30 and 31, two bits a pixel */
 void rt252_msg_draw(u_long *ot,int x,int y)
 {
   const u16 *m=(const u16*)msg252;CCB *c;
   if(!m || y>=240 || y<-16 || nobjc_frame>=NOBJC || !cel_ready())return;
   c=&objc[nobjc];BG67_MARK(c,0);nobjc=(nobjc+1)&(NOBJC-1);nobjc_frame++;
   c->ccb_Flags=CEL_FLAGS&~CCB_PACKED;c->ccb_SourcePtr=(CelData*)(msg252+40);c->ccb_PLUTPtr=(void*)(m+4);
-  c->ccb_PRE0=((u32)(m[1]-1)<<6)|PRE0_BPP_4;c->ccb_PRE1=((u32)(m[2]-2)<<PRE1_WOFFSET8_SHIFT)|(u32)(m[0]-1)|PRE1_TLLSB_PDC0;
+  c->ccb_PRE0=((u32)(m[1]-1)<<6)|(m[3]?PRE0_BPP_2:PRE0_BPP_4);c->ccb_PRE1=((u32)(m[2]-2)<<PRE1_WOFFSET8_SHIFT)|(u32)(m[0]-1)|PRE1_TLLSB_PDC0;
   c->ccb_PIXC=0x1F001F00u;c->ccb_XPos=x<<16;c->ccb_YPos=y<<16;c->ccb_HDX=1<<20;c->ccb_HDY=0;c->ccb_VDX=0;c->ccb_VDY=1<<16;c->ccb_HDDX=0;c->ccb_HDDY=0;
   queue_cel(ot,c);
 }

@@ -90,6 +90,10 @@ def main():
             for i in (348, 349, 425, 426):        # the street's boom, the quake, his scream
                 x = pool[i]; rate = min(x['rate'], MAX_RATE); extra[i] = m.adp4_encode(enc_adp4(x, rate, order == 0), order == 0); keep.append([i, 7 if i == 426 else 6, 0, rate, 0, 0, len(extra[i])])
             keep = [e for e in keep if e[0] != s['id']] + [[s['id'], 6, 1, s['rate'], 0, len(ev), len(d)]]; ev += d + bytes(-len(d) % 2048)
+        if p.name in ('SNDSUBW.BIN', 'SNDBANK.BIN', 'SNDSOUL.BIN', 'SNDBELL.BIN'):   # v273: where a floor breaks: src/boom273.h
+            x = bank('rand')[348]; assert 415 not in {e[0] for e in keep}
+            d = m.adp4_encode(enc_adp4(x, MAX_RATE, order == 0), order == 0)
+            keep.append([415, 6, 1, MAX_RATE, 0, len(ev), len(d)]); ev += d + bytes(-len(d) % 2048)
         if p.name == 'SNDSOUL.BIN':                          # v226: Noob's Dorfen uses the Soul's bank: "It's official. You suck."
             # two recordings: "It's official" (SKOFFICL.WAV, in no Win95 bank) and "You suck" (SKYOUSUK.WAV, sound 385),
             # one after the other at full length: the first one's own decay is the pause

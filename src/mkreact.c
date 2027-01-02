@@ -3433,6 +3433,9 @@ void blast_entry(long pa4,void *pa5,void *pa6,long pa7)
 	f_blast=1;
 
 	blast_init(pa4,pa5,pa6,pa7);
+#ifdef RT201_FIGHT
+	{extern void rt273_want(int);rt273_want(RT273_BOOM_ID);}	/* v273: read now, heard as he comes through the floor */
+#endif
 
 	xfer_otherguy(wait_forever);
 	no_edge_limits();
